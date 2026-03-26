@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 export default function Game1() {
   const holes = Array.from({ length: 9 });
@@ -35,32 +34,33 @@ export default function Game1() {
     if (!gameActive) return;
 
     const countdown = setInterval(() => {
-      setTime((prev) => {
-        if (prev <= 1) {
-          clearInterval(countdown);
-          setGameActive(false);
-
-          toast.info("⏰ Waktu habis!", {
-            autoClose: 1500,
-          });
-
-          if (score > highScore) {
-            localStorage.setItem("whack_highscore", score.toString());
-            setHighScore(score);
-            toast.success("🎉 New High Score!", {
-              autoClose: 1500,
-            });
-          }
-
-          return 0;
-        }
-        return prev - 1;
-      });
+      setTime((prev) => prev - 1);
     }, 1000);
 
     return () => clearInterval(countdown);
-  }, [gameActive, score, highScore]);
+  }, [gameActive]);
 
+  useEffect(() => {
+    if (time === 0 && gameActive) {
+      setGameActive(false);
+      setMoleIndex(null);
+
+      toast.info("⏰ Waktu habis!", {
+        autoClose: 1500,
+      });
+
+      if (score > highScore) {
+        localStorage.setItem("whack_highscore", score.toString());
+        setHighScore(score);
+
+        toast.success("🎉 New High Score!", {
+          autoClose: 1500,
+        });
+      }
+    }
+  }, [time]);
+
+  // Hit mole
   const hitMole = (index: number) => {
     if (index === moleIndex && gameActive) {
       setScore((prev) => prev + 1);
@@ -68,6 +68,7 @@ export default function Game1() {
     }
   };
 
+  // Start game
   const startGame = () => {
     setScore(0);
     setTime(30);
@@ -112,15 +113,6 @@ export default function Game1() {
           </div>
         ))}
       </div>
-
-      <ToastContainer
-        position="top-center"
-        autoClose={1500}
-        closeOnClick
-        pauseOnHover
-        draggable
-        closeButton
-      />
     </div>
   );
 }
